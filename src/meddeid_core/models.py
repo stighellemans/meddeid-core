@@ -133,6 +133,7 @@ class KnownValue(_Base):
 
 
 class DocumentMetadata(_Base):
+    patient_id: str | None = Field(default=None, strict=True, description="Stable opaque ID for patient-scoped name replacement.")
     lang: str | None = None
     name_replacement: bool = Field(
         default=False, strict=True,

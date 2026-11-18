@@ -57,6 +57,7 @@ class LanguageProfile:
     date_replacement_provider: DateReplacementProvider | None = None
     birth_date_variants_provider: BirthDateVariantsProvider | None = None
     name_replacement_provider: NameReplacementProvider | None = None
+    name_boundary_provider: Callable[[str, list[dict]], list[dict]] | None = None
 
     def accepts_language(self, language_tag: str) -> bool:
         normalized = language_tag.strip().replace("_", "-").lower()
