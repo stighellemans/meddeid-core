@@ -116,3 +116,7 @@ matching Dutch or English language package for locale-specific rendering.
 same mapping for free text and structured values. Treat the mapping key and the
 derived offset as sensitive. Keep the key, language resources and algorithm
 version fixed to reproduce an export.
+
+## HTTP clients and data pipelines
+
+Use `meddeid_core.client.GatewayClient` to call the inference service and `meddeid_core.rendering.apply_spans` to render further variants on CPU. For stored detections, `meddeid_core.pipeline.create_annotation_record` binds the response to your JSON source reference. On a later run pass the independently selected row reference and exact text to `meddeid_core.pipeline.read_spans`.

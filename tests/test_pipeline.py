@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from meddeid_core.annotations import (
+from meddeid_core.pipeline import (
     SCHEMA_VERSION,
     create_annotation_record,
     read_spans,
@@ -12,7 +12,7 @@ from meddeid_core.annotations import (
 def test_annotation_round_trip_is_bound_to_the_source_text_and_model():
     text = "🙂 Ada"
     source = {"document_id": "note-5", "revision": "2026.7"}
-    provenance = {"model_id": "clinical", "model_revision": "a" * 64}
+    expected = {"name": "clinical", "bundle_sha256": "a" * 64}
     span = {"begin": 2, "end": 5, "label": "Name:Other"}
     response = {
         "document_id": "note-5",
@@ -24,11 +24,11 @@ def test_annotation_round_trip_is_bound_to_the_source_text_and_model():
         },
     }
     record = create_annotation_record(
-        text, response, document_id="note-5", source=source, provenance=provenance
+        text, response, document_id="note-5", source=source, expected_model=expected
     )
     stored = json.loads(json.dumps(record))
     assert stored["schema_version"] == SCHEMA_VERSION == "meddeid.annotations.v1"
-    assert stored["provenance"]["language_profile"] == "en-GB"
+    assert stored["provenance"]["language_profile"] == {"profile_id": "en-GB"}
     assert stored["spans"] == [span]
     assert read_spans(text, stored, expected_source=source) == [span]
 
@@ -40,7 +40,7 @@ def test_annotation_round_trip_is_bound_to_the_source_text_and_model():
         read_spans(text, stored, expected_source={**source, "revision": "2026.8"})
     with pytest.raises(ValueError, match="document_id"):
         create_annotation_record(
-            text, response, document_id="other", source=source, provenance=provenance
+            text, response, document_id="other", source=source, expected_model=expected
         )
     with pytest.raises(ValueError, match="model and bundle"):
         create_annotation_record(
@@ -48,13 +48,21 @@ def test_annotation_round_trip_is_bound_to_the_source_text_and_model():
             response,
             document_id="note-5",
             source=source,
-            provenance={**provenance, "model_revision": "b" * 64},
+            expected_model={**expected, "bundle_sha256": "b" * 64},
         )
-    with pytest.raises(ValueError, match="language profile"):
-        create_annotation_record(
-            text,
-            response,
-            document_id="note-5",
-            source=source,
-            provenance={**provenance, "language_profile": "nl-BE"},
-        )
+    with pytest.raises(ValueError, match="document_id"):
+        create_annotation_record(text, response, source=source)
+    single = {key: value for key, value in response.items() if key != "document_id"}
+    saved = create_annotation_record(text, single, source=source)
+    assert saved["provenance"] == response["provenance"]
+    assert read_spans(
+        text, saved, expected_source=dict(reversed(list(source.items())))
+    ) == [span]
+    for invalid_source in (
+        {},
+        {1: "x"},
+        {"nested": [float("nan")]},
+        {"revision": (3,)},
+    ):
+        with pytest.raises(ValueError, match="JSON object"):
+            create_annotation_record(text, single, source=invalid_source)
