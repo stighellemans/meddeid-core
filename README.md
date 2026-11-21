@@ -105,3 +105,14 @@ pytest
 ## Licence
 
 AGPL-3.0-only. See `NOTICE` for attribution information.
+
+### Render previously detected spans on CPU
+
+`meddeid_core.rendering.apply_spans(text, spans, ...)` renders offsets in the
+original Unicode text. The default replaces detected identifiers with labels.
+Names, clinical ages and event dates can be enabled independently. Install the
+matching Dutch or English language package for locale-specific rendering.
+`PseudonymizationScope`, `pseudonymize_name` and `derive_date_offset` use the
+same mapping for free text and structured values. Treat the mapping key and the
+derived offset as sensitive. Keep the key, language resources and algorithm
+version fixed to reproduce an export.

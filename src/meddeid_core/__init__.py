@@ -1,6 +1,6 @@
 """MedDeID's canonical document/span/metadata contract.
 
-Pure-python core (always importable, no deps):
+Pure-Python core:
     taxonomy   — the 15-label data set and ordered 14-label model-head set
     normalize  — supported input-field canonicalization
     validate   — offset + label integrity checks
@@ -144,4 +144,4 @@ try:  # pragma: no cover
 except ImportError:  # pydantic not installed — core still works
     pass
 
-__version__ = "0.2.3"
+__version__ = "0.2.4rc1"
