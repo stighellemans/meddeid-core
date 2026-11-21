@@ -60,10 +60,11 @@ all offsets remain absolute document offsets:
 
 ## Name replacement contract
 
-`DocumentMetadata.name_replacement` is a strict Boolean, default `False`.
-The untyped `normalize_metadata()` function rejects strings, numbers and null
-for this field too. The runtime uses `True` to replace `Name:Patient`,
-`Name:Caregiver` and `Name:Other`; `False` retains their original bracketed labels.
+For HTTP inference, use `render.name_replacement` with a patient scope.
+The gateway supplies the mapping key. A CPU job can pass the same scope and
+key to `meddeid_core.rendering.apply_spans`. The canonical JSONL metadata
+normalizer also accepts a strict Boolean `name_replacement` field.
+[Rendering guide](https://stighellemans.github.io/meddeid/workflows/rendering/)
 
 Core provides `meddeid.name-components.v2` in `meddeid_core.name_components`. A language pack supplies lookup lists and recognized titles. Each normalized name component has its own keyed alias, with a common keyed initial mapping. This keeps full names, middle names, initials and individual components consistent. The original v1 digest remains available for reproducing older exports.
 

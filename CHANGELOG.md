@@ -3,7 +3,9 @@
 All notable user-visible changes are recorded here. This project follows
 semantic versioning while pre-1.0 versions may still refine public contracts.
 
-## [Unreleased]
+## [0.2.4] - 2026-11-21
+
+- Call the HTTP gateway with `GatewayClient`, verify source-bound annotation records and render stored detections on CPU.
 
 - Added the strict, default-off `metadata.name_replacement` Boolean and optional language-profile name provider.
 - Added study-scoped HMAC derivation and a resource-driven name renderer without per-person mapping state.
